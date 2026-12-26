@@ -261,7 +261,7 @@ select.fc option{background:var(--card)}
         <div class="gcard" onclick="goG('val')"><div class="gico"><svg width="38" height="38" role="img" aria-label="Valorant"><use href="#g-val"/></svg></div><h3>Valorant</h3><p style="font-size:13px;color:var(--grn);margin:8px 0 18px">● TR Sunucusu • Aktif</p><button class="bgold">Oyuna Gir & Eşleş</button></div>
         <div class="gcard" onclick="goG('cs')"><div class="gico"><svg width="38" height="38" role="img" aria-label="Counter-Strike 2"><use href="#g-cs"/></svg></div><h3>Counter-Strike 2</h3><p style="font-size:13px;color:var(--grn);margin:8px 0 18px">● Türkiye • Aktif</p><button class="bgold">Oyuna Gir & Eşleş</button></div>
     </div>
-    <div class="yay" id="ysHome"><h2>Yayıncılarımız</h2><div class="yg" id="ysG"></div></div>
+    <div class="yay" id="ysHome"><h2>Yayıncılarımız ve Sponsorlarımız</h2><div class="yg" id="ysG"></div></div>
 </section>
 
 <!-- 2. EŞLEŞME ODASI (LoL, TFT, Valorant ortak) -->
@@ -373,22 +373,22 @@ select.fc option{background:var(--card)}
     <div class="ftabs">
         <button class="ftab act" id="tabMem" onclick="admTab('mem')">👥 Üyeler</button>
         <button class="ftab" id="tabRep" onclick="admTab('rep')">⚠️ Şikayetler<span class="rcnt" id="repTab"></span></button>
-        <button class="ftab" id="tabYay" onclick="admTab('yay')">🎥 Yayıncılar</button>
+        <button class="ftab" id="tabYay" onclick="admTab('yay')">🎥 Yayıncı & Sponsor</button>
     </div>
     <div class="fbar" id="admBar">
         <div class="fg" style="margin:0"><label for="admQ">Kullanıcı adı ara</label><input type="text" id="admQ" class="fc" maxlength="20" autocomplete="off" oninput="clearTimeout(admT);admT=setTimeout(loadAdm,350)"></div>
         <div class="fg" style="margin:0"><label for="admK">Göster</label><select id="admK" class="fc" onchange="loadAdm()"><option value="all">Bütün üyeler</option><option value="photo">Fotoğrafı olanlar</option><option value="banned">Yasaklılar</option></select></div>
     </div>
     <div id="yAdm">
-        <form onsubmit="addYay(event)"><strong>Yeni yayıncı ekle</strong>
+        <form onsubmit="addYay(event)"><strong>Yeni yayıncı veya sponsor ekle</strong>
             <div class="yf">
-                <div class="fg"><label for="yN">Yayıncının adı</label><input type="text" id="yN" class="fc" minlength="2" maxlength="40" autocomplete="off" required></div>
-                <div class="fg"><label for="yU">Kanal linki</label><input type="text" id="yU" class="fc" maxlength="200" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://www.twitch.tv/..." required></div>
+                <div class="fg"><label for="yN">Adı</label><input type="text" id="yN" class="fc" minlength="2" maxlength="40" autocomplete="off" required></div>
+                <div class="fg"><label for="yU">Linki (kanal, Instagram veya site)</label><input type="text" id="yU" class="fc" maxlength="200" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://www.instagram.com/..." required></div>
                 <div class="fg"><label for="yG">Oyunu</label><select id="yG" class="fc"></select></div>
                 <div class="fg"><label for="yB">Kısa tanıtım (isteğe bağlı)</label><input type="text" id="yB" class="fc" maxlength="80" autocomplete="off" placeholder="Her akşam 21:00'de yayında"></div>
             </div>
             <div class="yph"><img id="yPrev" alt="Seçilen fotoğraf"><button type="button" class="bsec" onclick="$('yF').click()">📷 Fotoğraf Seç</button><input type="file" id="yF" accept="image/*" style="display:none" onchange="yPick(event)"></div>
-            <button type="submit" class="bgold">+ Yayıncıyı Ekle</button>
+            <button type="submit" class="bgold">+ Siteye Ekle</button>
         </form>
         <div id="yList"></div>
     </div>
@@ -910,7 +910,7 @@ function yPlat(u){
     let h='';try{h=new URL(u).hostname.replace(/^(www|m)\./,'')}catch(e){}
     return {'twitch.tv':'Twitch','youtube.com':'YouTube','youtu.be':'YouTube','kick.com':'Kick','tiktok.com':'TikTok','instagram.com':'Instagram'}[h]||h;
 }
-const yCard=(y,btn)=>`<div class="yc"><span class="isb">İş birliği</span><img src="${esc(y.photo)}" alt=""><div><b>${esc(y.name)}</b><small>${y.game&&G[y.game]?gi(y.game)+esc(G[y.game].n)+' • ':''}${esc(yPlat(y.url))}</small>${y.bio?`<small class="yb">${esc(y.bio)}</small>`:''}</div>${btn||`<a href="${esc(y.url)}" target="_blank" rel="noopener sponsored">Kanala Git</a>`}</div>`;
+const yCard=(y,btn)=>`<div class="yc"><span class="isb">İş birliği</span><img src="${esc(y.photo)}" alt=""><div><b>${esc(y.name)}</b><small>${y.game&&G[y.game]?gi(y.game)+esc(G[y.game].n)+' • ':''}${esc(yPlat(y.url))}</small>${y.bio?`<small class="yb">${esc(y.bio)}</small>`:''}</div>${btn||`<a href="${esc(y.url)}" target="_blank" rel="noopener sponsored">${{Instagram:'Profile Git',TikTok:'Profile Git',Twitch:'Kanala Git',YouTube:'Kanala Git',Kick:'Kanala Git'}[yPlat(y.url)]||'Siteye Git'}</a>`}</div>`;
 async function loadYay(){
     if(!sb)return;
     const r=await sb.from('streamers').select('id,name,url,game,bio,photo').order('id');
@@ -924,7 +924,7 @@ function renYs(){
     $('ysRoom').innerHTML=x?yCard(x):'';$('ysRoom').style.display=x?'block':'none';
 }
 function renYay(){
-    $('yList').innerHTML=!yays?empty('Yayıncılar yüklenemedi','Supabase\'de yayincilar.sql dosyasını bir kez çalıştırman gerekiyor. Çalıştırdıysan sayfayı yenile.'):yays.length?yays.map((y,i)=>yCard(y,`<button class="brej" onclick="delYay(${i})">Kaldır</button>`)).join(''):empty('Henüz yayıncı yok','Eklediğin yayıncılar ana sayfada ve oyun odasında görünür.');
+    $('yList').innerHTML=!yays?empty('Liste yüklenemedi','Supabase\'de yayincilar.sql dosyasını bir kez çalıştırman gerekiyor. Çalıştırdıysan sayfayı yenile.'):yays.length?yays.map((y,i)=>yCard(y,`<button class="brej" onclick="delYay(${i})">Kaldır</button>`)).join(''):empty('Henüz yayıncı veya sponsor yok','Eklediklerin ana sayfada ve oyun odasında görünür.');
 }
 function yPick(e){
     const f=e.target.files[0];e.target.value='';if(!f)return;
@@ -940,18 +940,18 @@ function yPick(e){
 async function addYay(e){
     e.preventDefault();const f=e.target,b=f.querySelector('[type=submit]');
     let u=$('yU').value.trim();if(!/^[a-z]+:/i.test(u))u='https://'+u;u=u.replace(/^http:/i,'https:');
-    try{const x=new URL(u);if(x.protocol!=='https:'||!/^[^.\s]+(\.[^.\s]+)+$/.test(x.hostname))throw 0;u=x.href}catch(x){toast('Kanal linki geçersiz. Örnek: https://www.twitch.tv/kanaladi',true);return}
-    if($('yN').value.trim().length<2){toast('Yayıncının adını yaz',true);return}
-    if(!yPh){toast('Yayıncının fotoğrafını seç',true);return}
+    try{const x=new URL(u);if(x.protocol!=='https:'||!/^[^.\s]+(\.[^.\s]+)+$/.test(x.hostname))throw 0;u=x.href}catch(x){toast('Link geçersiz. Örnek: https://www.instagram.com/hesapadi',true);return}
+    if($('yN').value.trim().length<2){toast('Adını yaz',true);return}
+    if(!yPh){toast('Bir fotoğraf seç',true);return}
     b.disabled=true;
     try{
         ok(await sb.rpc('admin_add_streamer',{name:$('yN').value.trim(),url:u,game:$('yG').value,bio:$('yB').value.trim(),photo:yPh}));
-        f.reset();yPh='';$('yPrev').style.display='none';toast('✔ Yayıncı eklendi');await loadYay();renYay();
-    }catch(x){if(x.code==='P0001')toast('En fazla 30 yayıncı ekleyebilirsin',true);else fail(x)}finally{b.disabled=false}
+        f.reset();yPh='';$('yPrev').style.display='none';toast('✔ Siteye eklendi');await loadYay();renYay();
+    }catch(x){if(x.code==='P0001')toast('En fazla 30 kişi ekleyebilirsin',true);else fail(x)}finally{b.disabled=false}
 }
 async function delYay(i){
     const y=yays[i];if(!y||!confirm(`"${y.name}" siteden kaldırılsın mı?`))return;
-    try{ok(await sb.rpc('admin_del_streamer',{sid:y.id}));toast('✔ Yayıncı kaldırıldı');await loadYay();renYay()}catch(e){fail(e)}
+    try{ok(await sb.rpc('admin_del_streamer',{sid:y.id}));toast('✔ Siteden kaldırıldı');await loadYay();renYay()}catch(e){fail(e)}
 }
 
 // ===== PROFİL =====
