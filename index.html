@@ -487,7 +487,7 @@ select.fc option{background:var(--card)}
             <form onsubmit="doReg(event)">
                 <div class="fg"><label>İsim Soyad</label><input type="text" id="rf" class="fc" maxlength="60" required></div>
                 <div class="fg"><label>Kullanıcı Adı</label><input type="text" id="ru" class="fc" required pattern="[A-Za-z0-9_çğıöşüÇĞİÖŞÜ]{3,20}" title="3-20 karakter: harf, rakam ve alt çizgi" placeholder="Diğer oyuncular bunu görür" autocomplete="off" oninput="chkU()"><div id="ruMsg" style="font-size:12px;margin-top:4px" role="status"></div></div>
-                <div class="fg"><label for="re">E-posta</label><input type="email" id="re" class="fc" autocomplete="email" required placeholder="Kimseye gösterilmez" onblur="showMail('re')" oninput="$('reMsg').textContent=''"><div id="reMsg" style="font-size:12px;margin-top:4px;color:#FCA5A5" role="status"></div></div>
+                <div class="fg"><label for="re">Gmail Adresin</label><input type="email" id="re" class="fc" autocomplete="email" required placeholder="isim@gmail.com (kimseye gösterilmez)" onblur="showMail('re')" oninput="$('reMsg').textContent=''"><div id="reMsg" style="font-size:12px;margin-top:4px;color:#FCA5A5" role="status"></div></div>
                 <div class="fg"><label>Şifre</label><input type="password" id="rp" class="fc" minlength="8" autocomplete="new-password" required placeholder="En az 8 karakter"></div>
                 <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--mut);margin-bottom:12px;cursor:pointer"><input type="checkbox" id="rk" required style="margin-top:2px"><span>13 yaşından büyüğüm ve <a style="color:var(--gold);cursor:pointer;text-decoration:underline" onclick="event.preventDefault();closeM('authMod');go('pGiz')">Gizlilik ve KVKK Aydınlatma Metni</a>'ni okudum.</span></label>
                 <button type="submit" class="bgold">Kayıt Ol</button>
@@ -1085,11 +1085,13 @@ function mailErr(v){
     if(d==='gmail.com'&&(!/^[a-z0-9]+(\.[a-z0-9]+)*$/.test(g)||g.replace(/\./g,'').length<6||g.replace(/\./g,'').length>30))return 'Böyle bir Gmail adresi olamaz. Gmail adları 6-30 karakterdir; sadece harf, rakam ve nokta içerir.';
     return '';
 }
-function showMail(id){const v=$(id).value;$('reMsg').textContent=v.trim()?mailErr(v):''}
+// Kayıt sadece Gmail ile olur (veritabanı da kontrol eder: sadece-gmail.sql). Eski üyeler kendi adresiyle girmeye devam eder.
+const regErr=v=>mailErr(v)||(/@gmail\.com$/i.test(v.trim())?'':'Sadece Gmail adresiyle kayıt olabilirsin. Örnek: isim@gmail.com');
+function showMail(id){const v=$(id).value;$('reMsg').textContent=v.trim()?regErr(v):''}
 const doReg=e=>lockBtn(e,async()=>{
     const f=$('rf').value.trim(),u=$('ru').value.trim(),email=$('re').value.trim(),password=$('rp').value;
     if(!f){showAl('İsim boş olamaz.','err');return}
-    const em=mailErr(email);if(em){$('reMsg').textContent=em;showAl(em,'err');return}
+    const em=regErr(email);if(em){$('reMsg').textContent=em;showAl(em,'err');return}
     if(badName(f)){showAl('İsim soyad uygunsuz kelime içeriyor. Lütfen gerçek adını yaz.','err');return}
     if(!ok(await sb.rpc('username_free',{name:u}))){showAl('Kullanıcı adı alınmış!','err');return}
     const {data,error}=await sb.auth.signUp({email,password,options:{data:{username:u,full_name:f}}});
