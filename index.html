@@ -339,6 +339,8 @@ select.fc option{background:var(--card)}
             <div class="avlg" id="pAv" onclick="document.getElementById('phInp').click()">O</div>
             <input type="file" id="phInp" accept="image/*" style="display:none" onchange="upPhoto(event)">
             <button type="button" id="phBtn" class="briot" style="margin-bottom:12px;border-radius:16px" onclick="document.getElementById('phInp').click()">📷 Profil Fotoğrafı Koy</button>
+            <div id="phSt" role="status" style="display:none;font-size:13px;margin-bottom:10px"></div>
+            <p style="font-size:11px;color:var(--mut);line-height:1.45;margin:0 auto 12px;max-width:300px">Cinsel içerik, siyasi kişi, nefret veya terör simgesi yasaktır. Kurala uymayan fotoğraf reddedilir.</p>
             <h3 id="pFull">Oyuncu</h3>
             <p id="pUsr" style="color:var(--mut);font-size:13px">@kullanici</p>
             <div style="background:var(--inp);border:1px solid rgba(200,155,60,.3);border-radius:10px;padding:12px;margin:14px 0">
@@ -373,6 +375,7 @@ select.fc option{background:var(--card)}
     <div class="ftabs">
         <button class="ftab act" id="tabMem" onclick="admTab('mem')">👥 Üyeler</button>
         <button class="ftab" id="tabRep" onclick="admTab('rep')">⚠️ Şikayetler<span class="rcnt" id="repTab"></span></button>
+        <button class="ftab" id="tabPho" onclick="admTab('pho')">📷 Fotoğraf Onayı<span class="rcnt" id="phoTab" style="display:none"></span></button>
         <button class="ftab" id="tabYay" onclick="admTab('yay')">🎥 Yayıncı & Sponsor</button>
     </div>
     <div class="fbar" id="admBar">
@@ -392,6 +395,7 @@ select.fc option{background:var(--card)}
         </form>
         <div id="yList"></div>
     </div>
+    <div class="fgrid" id="phoG" style="display:none"></div>
     <div class="fgrid" id="admGrid"></div>
     <button class="bgold" id="admMore" style="max-width:220px;margin:18px auto 0;display:none" onclick="loadAdm(true)">Daha fazla göster</button>
 </section>
@@ -422,7 +426,7 @@ select.fc option{background:var(--card)}
         <h3>1. Hangi bilgileri saklıyoruz?</h3>
         <ul>
             <li><strong>Hesap:</strong> isim soyad, kullanıcı adı, e-posta adresi ve şifre. Şifren okunamayacak biçimde (özetlenerek) saklanır, biz de göremeyiz.</li>
-            <li><strong>Oyuncu profili:</strong> Riot ID, Steam arkadaş kodu, lig, rol, mikrofon durumu, oyuncu notun ve eklersen profil fotoğrafın. Fotoğrafın uygunsuz olup olmadığı yüklenmeden önce senin tarayıcında otomatik kontrol edilir; kabul edilmeyen fotoğraf hiçbir yere gönderilmez.</li>
+            <li><strong>Oyuncu profili:</strong> Riot ID, Steam arkadaş kodu, lig, rol, mikrofon durumu, oyuncu notun ve eklersen profil fotoğrafın. Fotoğrafın uygunsuz olup olmadığı yüklenmeden önce senin tarayıcında otomatik kontrol edilir; kabul edilmeyen fotoğraf hiçbir yere gönderilmez. Kabul edilen fotoğrafı yayınlanmadan önce site yönetimi inceler; onaylanana kadar diğer üyeler göremez.</li>
             <li><strong>Site içi kullanım:</strong> gönderdiğin ve aldığın mesajlar, arkadaşlık istekleri, arkadaşların, engellediğin kişiler ve son çevrimiçi olma zamanın.</li>
             <li><strong>Şikâyetler:</strong> bir üyeyi şikâyet edersen kimi, neden şikâyet ettiğin ve yazdığın açıklama; hakkında şikâyet varsa o şikâyetler.</li>
             <li><strong>Teknik kayıtlar:</strong> altyapı sağlayıcılarımız güvenlik için IP adresi ve tarayıcı bilgisi gibi kayıtlar tutabilir.</li>
@@ -438,7 +442,7 @@ select.fc option{background:var(--card)}
         <ul>
             <li><strong>Giriş yapmış diğer üyeler:</strong> kullanıcı adın, profil fotoğrafın, Riot ID'n, Steam arkadaş kodun, oyun bilgilerin, oyuncu notun ve çevrimiçi durumun.</li>
             <li><strong>Diğer üyeler göremez:</strong> gerçek adın, e-posta adresin ve şifren.</li>
-            <li><strong>Site yönetimi:</strong> üye listesini, profil bilgilerini, kayıt tarihini ve şikâyetleri (kimin gönderdiği dahil) görür. Uygunsuz fotoğrafı kaldırabilir, kuralları ihlal eden hesabı yasaklayabilir veya silebilir. Şikâyet ettiğin kişiye, onu senin şikâyet ettiğin söylenmez.</li>
+            <li><strong>Site yönetimi:</strong> üye listesini, profil bilgilerini, kayıt tarihini ve şikâyetleri (kimin gönderdiği dahil) görür. Yeni fotoğrafları onaylar veya reddeder, uygunsuz fotoğrafı kaldırabilir, kuralları ihlal eden hesabı yasaklayabilir veya silebilir. Şikâyet ettiğin kişiye, onu senin şikâyet ettiğin söylenmez.</li>
             <li><strong>Mesajların:</strong> diğer üyelerden sadece konuştuğun kişi görebilir. Mesajlar uçtan uca şifreli değildir; site yönetimi teknik olarak erişebilir ve yalnızca şikâyet, güvenlik veya yasal zorunluluk halinde bakar. Mesajlarda şifre ya da adres gibi özel bilgiler paylaşma.</li>
         </ul>
         <h3>4. Kimlere aktarılıyor?</h3>
@@ -602,7 +606,7 @@ function go(p,g){
     document.querySelectorAll('.sbm>li>a').forEach(x=>x.classList.remove('act'));
     $(p).classList.add('act');
     const n={pGames:'nGames',pRoom:'nGames',pAra:'nGames',pFr:'nFr',pMsg:'nMsg',pProf:'nProf',pFaq:'nFaq',pAdm:'nAdm',pGiz:'nGiz'}[p];$(n).classList.add('act');
-    if(p==='pProf')loadP();
+    if(p==='pProf'){loadP();loadMyPh().catch(console.error)}
     if(p==='pAdm')admTab(admV);
     if(p==='pRoom'){renRoom();renYs()}
     if(p==='pFr')renFr();
@@ -682,7 +686,7 @@ let tick=0;
 setInterval(async()=>{
     if(!me||document.hidden)return;tick++;
     try{
-        if(tick%12===0){if(stat){await loadStat();if(await kicked())return}await sb.rpc('touch');if(onPage('pRoom'))loadRoom()}
+        if(tick%12===0){if(stat){await loadStat();if(await kicked())return}await sb.rpc('touch');if(me?.pq?.wait)await loadMyPh();if(onPage('pRoom'))loadRoom()}
         if(onPage('pMsg')||tick%3===0)await refresh(tick%12===0);
     }catch(e){console.error(e)}
 },5000);
@@ -753,7 +757,7 @@ function showMsg(){markSeen();renCL();renC();updRq()}
 function updRq(){
     const s=me?seenG():{},n=me?chats.reduce((t,c)=>t+unread(c,s),0):0;
     $('msMenu').textContent=n;$('msMenu').style.display=n?'':'none';
-    $('mDot').style.display=n||inReq.length||stat?.reports?'block':'none';
+    $('mDot').style.display=n||inReq.length||stat?.reports||stat?.photos?'block':'none';
     document.title=(n?`(${n}) `:'')+'Creds - Oyun Arkadaşını Bul';
     ['rqMenu','rqTab'].forEach(i=>{$(i).textContent=inReq.length;$(i).style.display=inReq.length?'':'none'})}
 function frTab(t){fTab=t;renFr()}
@@ -859,12 +863,13 @@ async function sendRep(e){
 // ===== YÖNETİCİ =====
 let admV='mem',admL=[],admT,admN=0;
 function updAdm(){
-    $('admLi').style.display=stat?.admin?'':'none';const n=stat?.reports||0;
-    ['admCnt','repTab'].forEach(i=>{$(i).textContent=n;$(i).style.display=n?'':'none'});
+    $('admLi').style.display=stat?.admin?'':'none';const n=stat?.reports||0,f=stat?.photos||0;
+    [['admCnt',n+f],['repTab',n],['phoTab',f]].forEach(([i,x])=>{$(i).textContent=x;$(i).style.display=x?'':'none'});
 }
 function admTab(v){
-    admV=v;$('tabMem').classList.toggle('act',v==='mem');$('tabRep').classList.toggle('act',v==='rep');$('tabYay').classList.toggle('act',v==='yay');
-    $('admBar').style.display=v==='mem'?'':'none';$('yAdm').style.display=v==='yay'?'block':'none';$('admGrid').style.display=v==='yay'?'none':'';
+    admV=v;$('tabMem').classList.toggle('act',v==='mem');$('tabRep').classList.toggle('act',v==='rep');$('tabYay').classList.toggle('act',v==='yay');$('tabPho').classList.toggle('act',v==='pho');
+    $('admBar').style.display=v==='mem'?'':'none';$('yAdm').style.display=v==='yay'?'block':'none';$('admGrid').style.display=v==='yay'||v==='pho'?'none':'';$('phoG').style.display=v==='pho'?'':'none';
+    if(v==='pho')loadPho();
     if(v==='yay'){loadYay().then(renYay);renYay()}loadAdm();
 }
 async function loadAdm(more){
@@ -888,6 +893,22 @@ function renAdm(){
         <div class="ptags">${p.admin?'<span class="ptag" style="color:var(--gold)">🛡️ Yönetici</span>':''}${p.banned?'<span class="ptag" style="color:#FCA5A5">🚫 Yasaklı</span>':''}${p.reports?`<span class="ptag" style="color:#FCA5A5">⚠️ ${+p.reports} şikayet</span>`:''}${p.riot?`<span class="ptag">${esc(p.riot)}</span>`:''}</div>
         ${p.bio?`<p style="font-size:13px;color:var(--mut);margin-top:9px;overflow-wrap:anywhere">"${esc(p.bio)}"</p>`:''}</div>
         <div class="abtn"><button class="bsec" ${p.avatar?'':'disabled style="background:0;border-color:var(--mut);color:var(--mut)"'} onclick="admDo('photo',${i})">🖼️ Fotoğrafı Kaldır</button>${p.admin?'':(p.banned?`<button class="bacc" onclick="admDo('unban',${i})">✔ Yasağı Kaldır</button>`:`<button class="brej" onclick="admDo('ban',${i})">🚫 Yasakla</button>`)+`<button class="brej" onclick="admDo('del',${i})">🗑️ Hesabı Sil</button>`}${p.report_id?`<button class="bacc" onclick="admDo('done',${i})">✔ Şikayeti Kapat</button>`:''}</div></div>`).join(''):admV==='rep'?empty('Açık Şikayet Yok','Yeni şikayetler burada görünecek.'):empty('Üye Bulunamadı','Aramana uygun üye yok.');
+}
+// Fotoğraf onayı: yeni fotoğrafları yönetici onaylamadan kimse görmez (foto-onay.sql)
+let phoL=[];
+async function loadPho(){
+    if(!phoL.length)$('phoG').innerHTML=empty('Yükleniyor...','');
+    const r=await sb.rpc('admin_photos');if(!stat?.admin)return;
+    if(r.error){$('phoG').innerHTML=empty('Fotoğraflar yüklenemedi','Supabase\'de foto-onay.sql dosyasını bir kez çalıştırman gerekiyor. Çalıştırdıysan sayfayı yenile.');return}
+    phoL=r.data;stat.photos=phoL.length;updAdm();updRq();renPho();
+}
+function renPho(){
+    $('phoG').innerHTML=phoL.length?phoL.map((p,i)=>`<div class="pcard" style="text-align:center"><div><img src="${esc(p.photo)}" alt="Onay bekleyen fotoğraf" style="width:min(200px,100%);aspect-ratio:1;object-fit:cover;border-radius:12px;border:2px solid var(--gold);cursor:zoom-in" onclick="$('phBig').src=phoL[${i}].photo;openM('phMod')"><div style="margin:10px 0 12px;overflow-wrap:anywhere"><strong>${esc(p.username)}</strong><div style="font-size:12px;color:var(--mut)">${tmT(p.created_at)}</div></div></div><div class="pbtns"><button class="bacc" onclick="phoDo(${p.pid},true,this)">✔ Onayla</button><button class="brej" onclick="phoDo(${p.pid},false,this)">✖ Reddet</button></div></div>`).join(''):empty('Bekleyen fotoğraf yok','Üyeler yeni fotoğraf yükleyince burada görünür.');
+}
+async function phoDo(id,y,b){
+    b.closest('.pbtns').querySelectorAll('button').forEach(x=>x.disabled=true);
+    try{const d=ok(await sb.rpc('admin_photo_decide',{photo_id:id,approve:y}));toast(!d?'Üye bu fotoğrafı değiştirmiş, liste yenilendi':y?'✔ Fotoğraf onaylandı':'✔ Fotoğraf reddedildi',!d)}catch(e){fail(e)}
+    await loadPho();
 }
 function admPh(i){$('phBig').src=admL[i].avatar;openM('phMod')}
 async function admDo(a,i){
@@ -990,11 +1011,27 @@ function upPhoto(e){
         finally{phBusy=false;b.disabled=false;b.textContent=PH_T}
         if(me?.id!==who)return;
         const d=c.toDataURL('image/jpeg',.8);
-        try{ok(await sb.from('profiles').update({avatar:d}).eq('id',me.id));me.ph=d;renAv();toast('✔ Fotoğrafın kaydedildi')}catch(err){fail(err)}
+        try{
+            let r=await sb.rpc('submit_photo',{photo:d});
+            if(r.error?.code==='PGRST202'){r=await sb.from('profiles').update({avatar:d}).eq('id',who);if(!r.error)r={data:'ok'}} // foto-onay.sql henüz çalıştırılmadıysa
+            const st=ok(r);if(me?.id!==who)return;
+            if(st==='ok'){me.ph=d;me.pq=null;toast('✔ Fotoğrafın kaydedildi')}else{me.pq={wait:d};toast('✔ Fotoğrafın onaya gönderildi')}
+            renAv();
+        }catch(err){fail(err)}
     };
     im.src=url;
 }
-function renAv(){renBdg();$('pAv').innerHTML=me.ph?`<img src="${esc(me.ph)}" alt="">`:esc(me.f[0].toUpperCase())}
+function renAv(){
+    renBdg();const w=me.pq?.wait,x=!w&&me.pq?.rejected,p=w||me.ph;
+    $('pAv').innerHTML=p?`<img src="${esc(p)}" alt="" ${w?'style="opacity:.55"':''}>`:esc(me.f[0].toUpperCase());
+    $('phSt').style.display=w||x?'block':'none';$('phSt').style.color=w?'var(--gold2)':'#FCA5A5';
+    $('phSt').textContent=w?'⏳ Fotoğrafın onay bekliyor. Onaylanana kadar başkaları göremez.':x?'✖ Fotoğrafın kurallara uymadığı için reddedildi. Başka bir fotoğraf seç.':'';
+}
+// Fotoğrafım onaylandı mı?
+async function loadMyPh(){
+    const my=me,r=await sb.rpc('my_photo');if(r.error||!r.data||me!==my||phBusy)return;
+    me.ph=r.data.avatar;me.pq=r.data;renAv();
+}
 function loadP(){
     const u=me;if(!u)return;
     renAv();
@@ -1166,7 +1203,11 @@ async function enter(user){
     try{await refresh()}catch(e){fail(e)}
     return true;
 }
-async function loadStat(){const r=await sb.rpc('my_status');if(!r.error)stat=r.data;updAdm()}
+async function loadStat(){
+    const r=await sb.rpc('my_status');if(!r.error){const o=stat?.photos;stat=r.data;stat.photos=o||0}
+    if(stat?.admin){const c=await sb.rpc('admin_photo_count');if(stat)stat.photos=c.error?0:c.data}
+    updAdm();
+}
 // Yasaklanan veya silinen hesabın oturumu kapatılır
 async function kicked(){
     if(!stat||(stat.found&&!stat.banned))return false;
